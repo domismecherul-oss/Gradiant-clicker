@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <title>Gradian Clicker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0f1117;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px 22px;
+      position: relative;
+    }
+
+    /* Top Header & Rainbow Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .fs-btn {
+      background: #1e222d;
+      color: #cbd5e1;
+      border: 1px solid #2e3446;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fs-btn:active {
+      transform: scale(0.95);
+    }
+
+    .spectrum-wrap {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgb(255, 0, 0) 0%,
+        rgb(255, 255, 0) 16.67%,
+        rgb(0, 255, 0) 33.33%,
+        rgb(0, 255, 255) 50%,
+        rgb(0, 0, 255) 66.67%,
+        rgb(255, 0, 255) 83.33%,
+        rgb(255, 0, 0) 100%
+      );
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .spectrum-marker {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: rgb(255, 0, 0);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    /* Center Arcade Button */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .arcade-btn {
+      width: 215px;
+      height: 215px;
+      border-radius: 50%;
+      border: none;
+      outline: none;
+      background: rgb(255, 0, 0);
+      box-shadow:
+        0 14px 0 rgba(0, 0, 0, 0.55),
+        0 20px 38px rgba(255, 0, 0, 0.35),
+        inset 0 6px 14px rgba(255, 255, 255, 0.35),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.04s ease, box-shadow 0.04s ease;
+      touch-action: none;
+    }
+
+    .arcade-btn.pressed {
+      transform: translateY(8px) scale(0.97);
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.55),
+        0 10px 22px rgba(0, 0, 0, 0.4),
+        inset 0 4px 10px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-primary-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.5px;
+    }
+
+    .btn-sub-text {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Bottom Controls */
+    .controls {
+      width: 100%;
+      max-width: 440px;
+      background: #171a23;
+      border: 1px solid #262b38;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0f1117;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 9px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #38bdf8;
+      color: #0f1117;
+    }
+
+    .readout-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0f1117;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-controls.hidden {
+      display: none;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .step-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .adj-btn {
+      background: #232836;
+      color: #f8fafc;
+      border: 1px solid #32394d;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .adj-btn:active {
+      transform: scale(0.95);
+    }
+
+    .step-number-input {
+      flex: 1;
+      background: #0f1117;
+      color: #f8fafc;
+      border: 1px solid #2e3446;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Warning / Cheater Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 100;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: #ef4444;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .overlay p {
+      font-size: 1rem;
+      color: #e2e8f0;
+      max-width: 320px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .reset-btn {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="top-bar">
+      <div class="header-row">
+        <div class="title">GRADIAN CLICKER</div>
+        <button class="fs-btn" id="fsBtn">⛶ Fullscreen</button>
+      </div>
+      <div class="spectrum-wrap" id="spectrumWrap">
+        <div class="spectrum-marker" id="spectrumMarker"></div>
+      </div>
+    </div>
+
+    <div class="center-stage">
+      <button class="arcade-btn" id="clickBtn" aria-label="Click Button">
+        <span class="btn-primary-text" id="btnHex">#FF0000</span>
+        <span class="btn-sub-text" id="btnSub">STEP 0 / 256</span>
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="gradient">Gradient</button>
+        <button class="mode-btn" data-mode="random">Random</button>
+        <button class="mode-btn" data-mode="level">Level</button>
+      </div>
+
+      <div class="readout-row">
+        <span id="rgbText">rgb(255, 0, 0)</span>
+        <span id="statusText">256 steps</span>
+      </div>
+
+      <div class="step-controls" id="stepControls">
+        <div class="slider-row">
+          <input type="range" id="stepSlider" min="0" max="1000" value="300" />
+        </div>
+        <div class="step-input-row">
+          <button class="adj-btn" id="decBtn">−</button>
+          <input type="number" class="step-number-input" id="stepInput" min="2" max="16777216" value="256" />
+          <button class="adj-btn" id="incBtn">+</button>
+          <button class="adj-btn" id="maxBtn">16M</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-Autoclicker Overlay (Level Mode Only) -->
+  <div class="overlay" id="cheaterOverlay">
+    <h1>CHEATER</h1>
+    <p>Warning: If you use an autoclicker in Level Mode, your levels reset! Your progress has been reset to Level 1.</p>
+    <button class="reset-btn" id="resetBtn">Reset Game</button>
+  </div>
+
+  <script>
+    const MAX_STEPS = 16777216;
+    const MIN_STEPS = 2;
+
+    let mode = "gradient"; // "gradient" | "random" | "level"
+    let totalSteps = 256;
+    let currentStep = 0;
+    let level = Number(localStorage.getItem("gradian_level")) || 1;
+    let levelClicks = Number(localStorage.getItem("gradian_level_clicks")) || 0;
+    let frozen = false;
+
+    // Anti-autoclicker tracking for Level Mode
+    let clickLog = []; // { time, fingers }
+
+    const clickBtn = document.getElementById("clickBtn");
+    const btnHex = document.getElementById("btnHex");
+    const btnSub = document.getElementById("btnSub");
+    const rgbText = document.getElementById("rgbText");
+    const statusText = document.getElementById("statusText");
+    const spectrumMarker = document.getElementById("spectrumMarker");
+    const spectrumWrap = document.getElementById("spectrumWrap");
+    const stepControls = document.getElementById("stepControls");
+    const stepSlider = document.getElementById("stepSlider");
+    const stepInput = document.getElementById("stepInput");
+    const decBtn = document.getElementById("decBtn");
+    const incBtn = document.getElementById("incBtn");
+    const maxBtn = document.getElementById("maxBtn");
+    const fsBtn = document.getElementById("fsBtn");
+    const cheaterOverlay = document.getElementById("cheaterOverlay");
+    const resetBtn = document.getElementById("resetBtn");
+    const modeBtns = document.querySelectorAll(".mode-btn");
+
+    // Pure 1,530-unit RGB perimeter function (t in [0, 1])
+    function getPerimeterRGB(t) {
+      const wrapped = ((t % 1) + 1) % 1;
+      const pos = wrapped * 1530;
+      const segment = Math.floor(pos / 255);
+      const offset = Math.round(pos % 255);
+
+      let r = 0, g = 0, b = 0;
+      switch (segment) {
+        case 0: r = 255; g = offset; b = 0; break;
+        case 1: r = 255 - offset; g = 255; b = 0; break;
+        case 2: r = 0; g = 255; b = offset; break;
+        case 3: r = 0; g = 255 - offset; b = 255; break;
+        case 4: r = offset; g = 0; b = 255; break;
+        default: r = 255; g = 0; b = 255 - offset; break;
+      }
+      return {
+        r: Math.max(0, Math.min(255, Math.round(r))),
+        g: Math.max(0, Math.min(255, Math.round(g))),
+        b: Math.max(0, Math.min(255, Math.round(b)))
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      return (
+        "#" +
+        [r, g, b]
+          .map((v) => v.toString(16).padStart(2, "0"))
+          .join("")
+          .toUpperCase()
+      );
+    }
+
+    function applyColor(r, g, b, progressRatio) {
+      const hex = rgbToHex(r, g, b);
+      const rgbStr = `rgb(${r}, ${g}, ${b})`;
+      clickBtn.style.background = rgbStr;
+      clickBtn.style.boxShadow = `
+        0 14px 0 rgba(0, 0, 0, 0.55),
+        0 20px 42px rgba(${r}, ${g}, ${b}, 0.42),
+        inset 0 6px 14px rgba(255, 255, 255, 0.35),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.35)
+      `;
+      btnHex.textContent = hex;
+      rgbText.textContent = rgbStr;
+
+      if (progressRatio !== null) {
+        spectrumWrap.style.opacity = "1";
+        spectrumMarker.style.left = `${Math.max(0, Math.min(100, progressRatio * 100))}%`;
+        spectrumMarker.style.background = rgbStr;
+      } else {
+        spectrumWrap.style.opacity = "0.35";
+      }
+    }
+
+    function updateDisplay() {
+      if (mode === "gradient") {
+        const ratio = totalSteps > 1 ? currentStep / totalSteps : 0;
+        const { r, g, b } = getPerimeterRGB(ratio);
+        applyColor(r, g, b, ratio);
+        btnSub.textContent = `STEP ${currentStep.toLocaleString()} / ${totalSteps.toLocaleString()}`;
+        statusText.textContent = `${totalSteps.toLocaleString()} steps`;
+      } else if (mode === "level") {
+        const ratio = level > 0 ? levelClicks / level : 0;
+        const { r, g, b } = getPerimeterRGB(ratio);
+        applyColor(r, g, b, ratio);
+        btnSub.textContent = `LEVEL ${level.toLocaleString()}`;
+        statusText.textContent = `${levelClicks.toLocaleString()} / ${level.toLocaleString()} clicks`;
+      } else {
+        btnSub.textContent = "RANDOM MODE";
+        statusText.textContent = "16.7M RGB";
+      }
+    }
+
+    function checkAntiCheat(fingerCount) {
+      if (mode !== "level") return false;
+      const now = performance.now();
+      clickLog.push({ time: now, fingers: fingerCount });
+      clickLog = clickLog.filter((entry) => now - entry.time <= 1000);
+
+      const cps = clickLog.length;
+      const maxFingersRecent = Math.max(...clickLog.map((e) => e.fingers), fingerCount);
+      const effectiveFingers = Math.min(5, Math.max(1, maxFingersRecent));
+      const limit = effectiveFingers >= 5 ? 45 : effectiveFingers * 20;
+
+      if (cps > limit) {
+        frozen = true;
+        level = 1;
+        levelClicks = 0;
+        localStorage.setItem("gradian_level", "1");
+        localStorage.setItem("gradian_level_clicks", "0");
+        cheaterOverlay.classList.add("show");
+        return true;
+      }
+      return false;
+    }
+
+    function registerClicks(count, fingerCount) {
+      if (frozen) return;
+
+      for (let i = 0; i < count; i++) {
+        if (checkAntiCheat(fingerCount)) return;
+
+        if (mode === "gradient") {
+          currentStep = (currentStep + 1) % (totalSteps + 1);
+        } else if (mode === "level") {
+          levelClicks++;
+          if (levelClicks >= level) {
+            level = Math.min(MAX_STEPS, level + 1);
+            levelClicks = 0;
+          }
+          localStorage.setItem("gradian_level", String(level));
+          localStorage.setItem("gradian_level_clicks", String(levelClicks));
+        } else if (mode === "random") {
+          const r = Math.floor(Math.random() * 256);
+          const g = Math.floor(Math.random() * 256);
+          const b = Math.floor(Math.random() * 256);
+          applyColor(r, g, b, null);
+        }
+      }
+
+      if (mode !== "random") {
+        updateDisplay();
+      } else {
+        btnSub.textContent = "RANDOM MODE";
+        statusText.textContent = "16.7M RGB";
+      }
+    }
+
+    // Multi-touch support on mobile
+    clickBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      clickBtn.classList.add("pressed");
+      const newTouches = e.changedTouches.length;
+      const totalFingers = e.touches.length;
+      registerClicks(newTouches, totalFingers);
+    }, { passive: false });
+
+    clickBtn.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      if (e.touches.length === 0) {
+        clickBtn.classList.remove("pressed");
+      }
+    });
+
+    // Mouse / Desktop support
+    clickBtn.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      clickBtn.classList.add("pressed");
+      registerClicks(1, 1);
+    });
+
+    window.addEventListener("mouseup", () => {
+      clickBtn.classList.remove("pressed");
+    });
+
+    // Mode switching
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        clickLog = [];
+        stepControls.classList.toggle("hidden", mode !== "gradient");
+        if (mode === "random") {
+          registerClicks(1, 1);
+        } else {
+          updateDisplay();
+        }
+      });
+    });
+
+    // Logarithmic slider sync (2 to 16,777,216)
+    function setSteps(val) {
+      const clamped = Math.max(MIN_STEPS, Math.min(MAX_STEPS, Math.round(val)));
+      totalSteps = clamped;
+      if (currentStep > totalSteps) currentStep = 0;
+      stepInput.value = clamped;
+
+      const logMin = Math.log(MIN_STEPS);
+      const logMax = Math.log(MAX_STEPS);
+      const sliderPos = ((Math.log(clamped) - logMin) / (logMax - logMin)) * 1000;
+      stepSlider.value = Math.round(sliderPos);
+      updateDisplay();
+    }
+
+    stepSlider.addEventListener("input", () => {
+      const logMin = Math.log(MIN_STEPS);
+      const logMax = Math.log(MAX_STEPS);
+      const val = Math.exp(logMin + (stepSlider.value / 1000) * (logMax - logMin));
+      setSteps(val);
+    });
+
+    stepInput.addEventListener("change", () => {
+      setSteps(Number(stepInput.value) || MIN_STEPS);
+    });
+
+    decBtn.addEventListener("click", () => setSteps(totalSteps - 1));
+    incBtn.addEventListener("click", () => setSteps(totalSteps + 1));
+    maxBtn.addEventListener("click", () => setSteps(MAX_STEPS));
+
+    // Reset after Cheater freeze
+    resetBtn.addEventListener("click", () => {
+      frozen = false;
+      clickLog = [];
+      level = 1;
+      levelClicks = 0;
+      localStorage.setItem("gradian_level", "1");
+      localStorage.setItem("gradian_level_clicks", "0");
+      cheaterOverlay.classList.remove("show");
+      updateDisplay();
+    });
+
+    // Fullscreen toggle
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        fsBtn.textContent = "✕ Exit Fullscreen";
+      } else {
+        document.exitFullscreen().catch(() => {});
+        fsBtn.textContent = "⛶ Fullscreen";
+      }
+    });
+
+    // Initial render
+    setSteps(256);
+  </script>
+</body>
+</html>
